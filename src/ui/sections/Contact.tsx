@@ -1,6 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Magnetic } from '../motion/Magnetic';
+import { scrollToId } from '../../lib/scroll';
 import { profile } from '../../content/profile';
 import { ArrowUpRight, SectionLabel, Shell } from './common';
+import { SplitText } from '../motion/SplitText';
 
 const Icon = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
@@ -21,27 +24,49 @@ function Row({ icon, label, children, href, download }: { icon: keyof typeof ICO
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-accent transition-colors group-hover:border-accent">
         <Icon d={ICONS[icon]} />
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
         <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-mute">{label}</span>
-        <span className="mt-0.5 block truncate text-[15px] text-bone group-hover:text-accent">{children}</span>
+        <span className="mt-0.5 block truncate text-[15px] text-bone transition-colors group-hover:text-white">{children}</span>
       </span>
-      {href && <ArrowUpRight className="text-dim group-hover:text-accent" />}
+      {href && <ArrowUpRight className="text-dim transition-all duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />}
     </>
   );
   return (
-    <li className="border-b border-line">
+    <li className="relative border-b border-line">
       {href ? (
         <a
           href={href}
-          className="group flex items-center gap-4 py-4"
+          data-cursor={download ? 'PDF' : 'Open'}
+          className="group relative flex items-center gap-4 py-4"
           {...(download ? { download: true } : { target: '_blank', rel: 'noopener noreferrer' })}
         >
           {inner}
+          <span className="absolute -bottom-px left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100" aria-hidden />
         </a>
       ) : (
         <div className="group flex items-center gap-4 py-4">{inner}</div>
       )}
     </li>
+  );
+}
+
+/** Live local time in Hyderabad (IST), a small sign of a real person on the other end. */
+function LocalTime() {
+  const fmt = () =>
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  const [time, setTime] = useState(fmt);
+  useEffect(() => {
+    const id = setInterval(() => setTime(fmt()), 15000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span className="flex items-center gap-2">
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+      </span>
+      Hyderabad · {time} IST
+    </span>
   );
 }
 
@@ -64,21 +89,26 @@ export function Contact() {
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionLabel index={6}>Signal</SectionLabel>
-            <h2 id="contact-title" className="display mt-6 text-6xl sm:text-8xl" data-reveal>
-              Let’s work
-              <br />
-              together <span className="align-top font-sans text-3xl text-accent sm:text-4xl" aria-hidden>✦</span>
-            </h2>
+            <div className="relative mt-6">
+              <SplitText id="contact-title" text={'Let’s work\ntogether'} className="display text-6xl sm:text-8xl" />
+              <span className="absolute -right-2 bottom-3 animate-[spin_10s_linear_infinite] font-sans text-3xl text-accent sm:text-4xl" aria-hidden>
+                ✦
+              </span>
+            </div>
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-mute" data-reveal>
               Open to AI/ML internships, research collaborations and project work. The fastest way to reach me is email.
             </p>
             <div className="mt-8 flex flex-wrap gap-3" data-reveal>
-              <a href={`mailto:${profile.email}`} className="btn-primary">
-                Send an email
-              </a>
-              <button onClick={copy} className="btn-ghost" aria-live="polite">
-                {copied ? 'Copied ✓' : 'Copy address'}
-              </button>
+              <Magnetic>
+                <a href={`mailto:${profile.email}`} className="btn-primary">
+                  Send an email
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <button onClick={copy} className="btn-ghost" aria-live="polite">
+                  {copied ? 'Copied ✓' : 'Copy address'}
+                </button>
+              </Magnetic>
             </div>
           </div>
 
@@ -101,8 +131,9 @@ export function Contact() {
           </ul>
         </div>
 
-        <footer className="mt-24 flex flex-col gap-3 border-t border-line pt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-dim sm:flex-row sm:justify-between">
+        <footer className="mt-24 flex flex-col gap-4 border-t border-line pt-6 lg:pr-28 font-mono text-[10px] uppercase tracking-[0.18em] text-dim sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} {profile.fullName}</span>
+          <LocalTime />
           <span className="normal-case tracking-normal">
             Face-scan specimen based on the Lee Perry-Smith scan by{' '}
             <a className="underline hover:text-bone" href="https://www.infinite-realities.net" target="_blank" rel="noopener noreferrer">
@@ -112,8 +143,20 @@ export function Contact() {
             <a className="underline hover:text-bone" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">
               CC BY 3.0
             </a>
-            ), restyled.
+            )
           </span>
+          <Magnetic strength={0.4}>
+            <button
+              onClick={() => scrollToId('core')}
+              className="group flex h-12 w-12 items-center justify-center rounded-full border border-line text-bone transition-colors hover:border-accent hover:bg-accent"
+              aria-label="Back to top"
+              data-cursor="Top"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden className="transition-transform duration-500 group-hover:-translate-y-0.5">
+                <path d="M12 19V5M6 11l6-6 6 6" />
+              </svg>
+            </button>
+          </Magnetic>
         </footer>
       </Shell>
     </section>

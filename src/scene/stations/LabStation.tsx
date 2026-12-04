@@ -7,7 +7,7 @@ import { labs, type SpecimenKind } from '../../content/labs';
 import { ACCENT } from '../palette';
 import { ANCHORS } from '../rig';
 import { applyPresence, presence } from '../presence';
-import { Eigen, FaceScan, OcrScan, ResumeMatch, Sorting, TimeSeries } from './specimens';
+import { Dialogue, Eigen, FaceScan, Forest, OcrScan, ResumeMatch, Scatter, Sorting, TimeSeries } from './specimens';
 import { useMaterials } from './materials';
 
 /** Grows the active specimen in and shrinks the others out. */
@@ -52,6 +52,12 @@ export function LabStation({ tier }: { tier?: 'high' | 'low' }) {
         return <OcrScan active={active} mats={mats} />;
       case 'timeseries':
         return <TimeSeries active={active} />;
+      case 'scatter':
+        return <Scatter active={active} />;
+      case 'forest':
+        return <Forest active={active} mats={mats} />;
+      case 'dialogue':
+        return <Dialogue active={active} mats={mats} />;
     }
   };
 

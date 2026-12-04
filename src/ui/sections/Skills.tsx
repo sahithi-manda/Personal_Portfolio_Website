@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { skills, systems, type SkillSystem } from '../../content/skills';
 import { ui, useUI } from '../../lib/store';
-import { MobileScrim, SectionLabel, Shell } from './common';
+import { BigNumeral, MobileScrim, SectionLabel, Shell } from './common';
+import { SplitText } from '../motion/SplitText';
 
 const ORDER = Object.keys(systems) as SkillSystem[];
 
@@ -15,15 +16,12 @@ export function Skills({ is3D }: { is3D: boolean }) {
     <section id="galaxy" data-station="galaxy" className="relative min-h-[100svh] pb-28 pt-[50svh] md:pt-28" aria-labelledby="skills-title">
       <div className="scrim-left pointer-events-none absolute inset-0 hidden md:block" aria-hidden />
       <MobileScrim />
+      <BigNumeral n={3} className="-left-[3vw] top-10 hidden md:block" />
       <Shell className="relative">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionLabel index={3}>Skills galaxy</SectionLabel>
-            <h2 id="skills-title" className="display mt-6 text-6xl sm:text-7xl" data-reveal>
-              Constellation
-              <br />
-              of tools
-            </h2>
+            <SplitText id="skills-title" text={'Constellation\nof tools'} className="display mt-6 text-6xl sm:text-7xl" />
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-mute" data-reveal>
               {is3D ? 'Select a star in the galaxy, or a skill below.' : 'Select a skill below.'} Every skill names the project, role or course
               that backs it.

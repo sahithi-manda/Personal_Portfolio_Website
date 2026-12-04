@@ -240,7 +240,7 @@ export function CoreStation({ tier }: { tier: 'high' | 'low' }) {
         anchorX="center"
         anchorY="middle"
         material-toneMapped={false}
-        color="#1d86c8"
+        color="#1e50e0"
         fillOpacity={1}
       >
         SAHITHI

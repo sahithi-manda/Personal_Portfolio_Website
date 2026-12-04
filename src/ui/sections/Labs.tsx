@@ -5,6 +5,8 @@ import { ui, useUI } from '../../lib/store';
 import { ScrollTrigger, scrollToY } from '../../lib/scroll';
 import { Arrow, ArrowUpRight, SectionLabel, Shell } from './common';
 import { Dossier } from './Dossier';
+import { SplitText } from '../motion/SplitText';
+import { Magnetic } from '../motion/Magnetic';
 import { Archive } from './Archive';
 
 export function Labs({ is3D }: { is3D: boolean }) {
@@ -12,6 +14,7 @@ export function Labs({ is3D }: { is3D: boolean }) {
   const active = useUI((s) => s.activeLab);
   const [open, setOpen] = useState<Lab | null>(null);
   const lab = labs[active];
+  const bars = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
     if (!track.current) return;
@@ -19,7 +22,15 @@ export function Labs({ is3D }: { is3D: boolean }) {
       trigger: track.current,
       start: 'top top',
       end: 'bottom bottom',
-      onUpdate: (self) => ui.set({ activeLab: Math.min(labs.length - 1, Math.floor(self.progress * labs.length)) }),
+      onUpdate: (self) => {
+        const pos = self.progress * labs.length;
+        const idx = Math.min(labs.length - 1, Math.floor(pos));
+        ui.set({ activeLab: idx });
+        // Live progress line for the active project in the index.
+        bars.current.forEach((b, i) => {
+          if (b) b.style.transform = `scaleX(${i < idx ? 1 : i === idx ? Math.min(1, pos - idx) : 0})`;
+        });
+      },
     });
     return () => st.kill();
   }, []);
@@ -34,7 +45,7 @@ export function Labs({ is3D }: { is3D: boolean }) {
 
   return (
     <section id="lab" data-station="lab" className="relative" aria-labelledby="lab-title">
-      <div ref={track} style={{ height: `${labs.length * 80 + 100}svh` }} className="relative">
+      <div ref={track} style={{ height: `${labs.length * 55 + 100}svh` }} className="relative">
         <div className="sticky top-0 flex h-[100svh] items-end overflow-hidden pb-8 md:items-center md:pb-0">
           <div className="scrim-left pointer-events-none absolute inset-0 hidden md:block" aria-hidden />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-ink via-ink/92 to-transparent md:hidden" aria-hidden />
@@ -62,7 +73,7 @@ export function Labs({ is3D }: { is3D: boolean }) {
                         {lab.code} · {lab.kicker}
                       </span>
                     </div>
-                    <h3 className="display mt-3 text-4xl sm:mt-4 sm:text-6xl">{lab.title}</h3>
+                    <SplitText as="h3" text={lab.title} play delay={0.05} stagger={0.018} className="display mt-3 text-4xl sm:mt-4 sm:text-6xl" />
                     <p className="mt-4 line-clamp-3 max-w-lg text-sm leading-relaxed text-bone/80 sm:mt-5 sm:line-clamp-none sm:text-[15px]">{lab.overview}</p>
                     <div className="mt-6 flex flex-wrap gap-2">
                       {lab.stack.map((t, ti) => (
@@ -82,16 +93,22 @@ export function Labs({ is3D }: { is3D: boolean }) {
                       </dl>
                     )}
                     <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
-                      <button className="btn-primary" onClick={() => setOpen(lab)}>
-                        Open dossier <Arrow />
-                      </button>
-                      <a className="btn-ghost" href={lab.github} target="_blank" rel="noopener noreferrer">
-                        GitHub <ArrowUpRight />
-                      </a>
-                      {lab.live && (
-                        <a className="btn-ghost" href={lab.live} target="_blank" rel="noopener noreferrer">
-                          Live demo <ArrowUpRight />
+                      <Magnetic>
+                        <button className="btn-primary" onClick={() => setOpen(lab)}>
+                          Open dossier <Arrow />
+                        </button>
+                      </Magnetic>
+                      <Magnetic>
+                        <a className="btn-ghost" href={lab.github} target="_blank" rel="noopener noreferrer">
+                          GitHub <ArrowUpRight />
                         </a>
+                      </Magnetic>
+                      {lab.live && (
+                        <Magnetic>
+                          <a className="btn-ghost" href={lab.live} target="_blank" rel="noopener noreferrer">
+                            Live demo <ArrowUpRight />
+                          </a>
+                        </Magnetic>
                       )}
                     </div>
                   </motion.article>
@@ -110,12 +127,25 @@ export function Labs({ is3D }: { is3D: boolean }) {
                     <li key={l.id}>
                       <button
                         onClick={() => jump(i)}
-                        className="group flex w-full items-center gap-4 border-b border-line py-3 text-left"
+                        className="group relative flex w-full items-center gap-4 border-b border-line py-2.5 text-left"
                         aria-current={i === active ? 'true' : undefined}
                       >
-                        <span className={`font-mono text-xs ${i === active ? 'text-accent' : 'text-dim'}`}>{String(i + 1).padStart(2, '0')}</span>
-                        <span className={`flex-1 text-sm ${i === active ? 'text-bone' : 'text-mute group-hover:text-bone'}`}>{l.title}</span>
-                        <span className={`h-px transition-all ${i === active ? 'w-6 bg-accent' : 'w-0 bg-bone'}`} />
+                        <span
+                          ref={(el) => {
+                            bars.current[i] = el;
+                          }}
+                          className="absolute -bottom-px left-0 h-px w-full origin-left bg-accent"
+                          style={{ transform: 'scaleX(0)' }}
+                          aria-hidden
+                        />
+                        <span className={`font-mono text-xs transition-colors ${i === active ? 'text-accent' : 'text-dim'}`}>{String(i + 1).padStart(2, '0')}</span>
+                        <span
+                          className={`flex-1 text-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                            i === active ? 'translate-x-1 text-bone' : 'text-mute group-hover:translate-x-1 group-hover:text-bone'
+                          }`}
+                        >
+                          {l.title}
+                        </span>
                       </button>
                     </li>
                   ))}
