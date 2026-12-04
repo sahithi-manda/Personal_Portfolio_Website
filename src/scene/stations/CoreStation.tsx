@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { SpotLight, Text, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import antonUrl from '@fontsource/anton/files/anton-latin-400-normal.woff?url';
@@ -206,6 +206,10 @@ export function CoreStation({ tier }: { tier: 'high' | 'low' }) {
   const word = useRef<THREE.Mesh>(null);
   const veil = useRef<THREE.ShaderMaterial>(null);
   const avatarFade = useRef(1);
+  const figure = useRef<THREE.Group>(null);
+  // Laptops and up: the hero copy sits on the left and the stats on the right,
+  // so the avatar stands in the open space between them (~60% across).
+  const size = useThree((st) => st.size);
 
   const target = useMemo(() => {
     const o = new THREE.Object3D();
@@ -220,6 +224,19 @@ export function CoreStation({ tier }: { tier: 'high' | 'low' }) {
     // The core hovers just above her open palm.
     if (core.current) core.current.position.y = PALM.y + 0.42 + Math.sin(t * 1.1) * 0.05 - leave * 6;
     avatarFade.current = 1 - THREE.MathUtils.smoothstep(frame.camT, 0.04, 0.3);
+    if (figure.current) {
+      if (size.width >= 1024) {
+        // Centre the figure ~62% across, and shrink it a touch on narrower laptops so it never
+        // reaches the name on the left or the stats on the right.
+        const aspect = size.width / size.height;
+        const halfW = 10 * Math.tan(THREE.MathUtils.degToRad(16)) * aspect;
+        figure.current.position.x = 0.24 * halfW;
+        figure.current.scale.setScalar(THREE.MathUtils.clamp(aspect / 1.78, 0.8, 1));
+      } else {
+        figure.current.position.x = 0;
+        figure.current.scale.setScalar(1);
+      }
+    }
     const wm = word.current?.material as (THREE.Material & { opacity: number }) | undefined;
     if (wm) {
       wm.transparent = true;
@@ -258,10 +275,12 @@ export function CoreStation({ tier }: { tier: 'high' | 'low' }) {
         />
       </mesh>
 
+      <group ref={figure}>
       <Avatar fade={avatarFade} />
       <group ref={core} position={[PALM.x, PALM.y + 0.42, 0.45]} scale={0.22}>
         <AICore />
         <DataStreams />
+      </group>
       </group>
 
       <primitive object={target} />

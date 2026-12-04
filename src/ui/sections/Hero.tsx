@@ -34,7 +34,7 @@ function CountUp({ value, play, delay }: { value: string; play: boolean; delay: 
 }
 
 export function Hero() {
-  const ready = useUI((s) => s.introDone && s.sceneReady);
+  const ready = useUI((s) => s.sceneReady);
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 26 },
     animate: ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 },
@@ -51,7 +51,7 @@ export function Hero() {
             <motion.p {...rise(0)} className="mb-3 font-sans text-2xl font-light italic text-bone/80 sm:text-3xl">
               Hello, I’m
             </motion.p>
-            <SplitText as="h1" id="hero-name" text={'Sahithi\nReddy'} play={ready} delay={0.12} stagger={0.045} className="display text-[17vw] sm:text-8xl xl:text-[8.5rem]" />
+            <SplitText as="h1" id="hero-name" text={'Sahithi\nReddy'} play={ready} delay={0.12} stagger={0.045} className="display text-[17vw] sm:text-8xl lg:text-[clamp(4.5rem,7vw,8.5rem)]" />
             <motion.p {...rise(0.55)} className="mt-5 flex items-center gap-2 font-mono text-sm uppercase tracking-[0.24em] text-accent">
               <Scramble text={profile.role} play={ready} delay={0.6} duration={1100} />
               <span className="inline-block h-4 w-[2px] animate-pulse bg-accent" aria-hidden />
