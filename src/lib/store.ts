@@ -33,7 +33,6 @@ interface UIState {
   hoveredSkill: string | null;
   sceneReady: boolean;
   loadProgress: number;
-  introDone: boolean;
 }
 
 let state: UIState = {
@@ -44,7 +43,6 @@ let state: UIState = {
   hoveredSkill: null,
   sceneReady: false,
   loadProgress: 0,
-  introDone: false,
 };
 
 const listeners = new Set<() => void>();

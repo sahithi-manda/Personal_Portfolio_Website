@@ -11,15 +11,13 @@ An interactive 3D portfolio: a single WebGL "research facility" the camera flies
 | 05 | Timeline | Corridor of light gates the camera flies through | Internships, education, certifications |
 | 06 | Signal | Machined titanium ring emitting pulses | Contact links |
 
-On first visit in a session, an entry sequence plays: phrases vaporise left to right into ice-blue particles (“Hello, World.” → “Intelligence · Vision · Language.” → “Sahithi Reddy.”) while the 3D world loads. Click or press any key to skip; it is skipped entirely with *prefers-reduced-motion*.
-
 ## Design system
 
 - **Colour:** obsidian `#05060a` with a single electric-blue accent `#3d82ff` (lighter `#8ab4ff` for small text, deep `#1e50e0` for the wordmark). Tokens live in `src/index.css` and `src/scene/palette.ts`.
 - **Type:** Anton (display), Inter Tight (body), JetBrains Mono (labels).
 - **Motion:** one easing curve (expo-out), transform/opacity only; everything degrades to static under *prefers-reduced-motion*.
 - **Motion kit** (`src/ui/motion/`): `SplitText` (masked per-letter reveals), `Scramble` (labels decode like model output), `Magnetic` (cursor pull), `Cursor` (dot + ring with contextual labels, fine pointers only), `Marquee` (scroll-velocity type bands), `useParallax` (giant section numerals), `ScrollProgress` (progress line + section counter).
-- **Opening:** vapor-text phrases, then an electric slash and a curtain split onto the hero, whose name, role and stats animate in sequence.
+- **Hero entrance:** once the scene is ready, the name, role and stats animate in sequence.
 
 ## Stack
 
