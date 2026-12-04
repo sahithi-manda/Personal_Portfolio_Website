@@ -1,7 +1,7 @@
 // Featured project "labs". Written from each repository's README and source.
 // Results are only listed where they appear in the repo's own notebook output.
 
-export type SpecimenKind = 'sorting' | 'facescan' | 'eigen' | 'ocr' | 'resume' | 'timeseries';
+export type SpecimenKind = 'sorting' | 'facescan' | 'eigen' | 'ocr' | 'resume' | 'timeseries' | 'scatter' | 'forest' | 'dialogue';
 
 export interface Lab {
   id: string;
@@ -195,7 +195,7 @@ export const labs: Lab[] = [
     code: 'LAB-07',
     title: 'AI Interview Intelligence Platform',
     kicker: 'LLM · Full-stack',
-    specimen: 'resume',
+    specimen: 'dialogue',
     overview:
       'A deployed mock-interview platform: it parses a resume and job description, matches skills, generates tailored questions with Gemini and scores the answers.',
     problem:
@@ -222,7 +222,7 @@ export const labs: Lab[] = [
     code: 'LAB-08',
     title: 'EMIPredict AI',
     kicker: 'ML · Classification + Regression',
-    specimen: 'timeseries',
+    specimen: 'forest',
     overview:
       'Predicts loan eligibility and the maximum affordable EMI from an applicant profile, served in a multi-page Streamlit app.',
     problem:
@@ -251,7 +251,7 @@ export const labs: Lab[] = [
     code: 'LAB-09',
     title: 'California House Prices',
     kicker: 'ML · Regression',
-    specimen: 'timeseries',
+    specimen: 'scatter',
     overview: 'Predicts district median house value from 1990 census features and serves the model in Streamlit.',
     problem: 'House value depends non-linearly on income and location, which a linear model cannot capture.',
     stack: ['Python', 'scikit-learn', 'Pandas', 'Seaborn', 'Streamlit'],

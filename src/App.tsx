@@ -3,6 +3,10 @@ import { Header } from './ui/Header';
 import { Loader } from './ui/Loader';
 import { Intro } from './ui/Intro';
 import { useReveal } from './ui/useReveal';
+import { Cursor } from './ui/motion/Cursor';
+import { Marquee } from './ui/motion/Marquee';
+import { ScrollProgress } from './ui/motion/ScrollProgress';
+import { useParallax } from './ui/motion/useParallax';
 import { Hero } from './ui/sections/Hero';
 import { Identity } from './ui/sections/Identity';
 import { Skills } from './ui/sections/Skills';
@@ -29,10 +33,8 @@ export default function App() {
   const [reduced] = useState(prefersReducedMotion);
   const is3D = mode === '3d';
   const [intro, setIntro] = useState(shouldPlayIntro);
-  const endIntro = useCallback(() => {
-    setIntro(false);
-    ui.set({ introDone: true });
-  }, []);
+  const revealSite = useCallback(() => ui.set({ introDone: true }), []);
+  const endIntro = useCallback(() => setIntro(false), []);
 
   useEffect(() => {
     if (!intro) ui.set({ introDone: true });
@@ -51,6 +53,7 @@ export default function App() {
   useEffect(() => initSmoothScroll(is3D && !reduced), [is3D, reduced]);
   useEffect(() => initStationTracking(), []);
   useReveal(!reduced);
+  useParallax();
 
   useEffect(() => {
     if (!is3D) ui.set({ sceneReady: true });
@@ -94,16 +97,20 @@ export default function App() {
         </div>
       )}
 
-      {intro && <Intro onDone={endIntro} />}
+      {intro && <Intro onDone={endIntro} onReveal={revealSite} />}
 
       <Header mode={mode} onToggleMode={toggle} canUse3D={webgl} />
+      <ScrollProgress />
+      <Cursor />
 
       <main className="relative z-10">
         <Hero />
         <Identity />
+        <Marquee items={['Machine Learning', 'Computer Vision', 'Applied NLP', 'Deep Learning', 'Generative AI']} />
         <Skills is3D={is3D} />
         <Labs is3D={is3D} />
         <Timeline />
+        <Marquee items={['Open to opportunities', 'Internships', 'Research', 'Collaboration']} reverse speed={34} />
         <Contact />
       </main>
     </>

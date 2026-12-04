@@ -1,15 +1,21 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-ink: #050608;
+  /* Obsidian + electric blue */
+  --color-ink: #05060a;
   --color-ink-2: #0b0d10;
   --color-panel: #0e1114;
   --color-bone: #e9edf0;
   --color-mute: #8b959e;
   --color-dim: #5b646c;
   --color-line: rgb(255 255 255 / 0.09);
-  --color-accent: #5cc8ff;
-  --color-accent-deep: #1d86c8;
+  --color-accent: #3d82ff;
+  --color-accent-hi: #8ab4ff;
+  --color-accent-deep: #1e50e0;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 
   --font-display: 'Anton', 'Impact', sans-serif;
   --font-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
@@ -43,7 +49,7 @@ body {
 }
 
 ::selection {
-  background: rgb(92 200 255 / 0.3);
+  background: rgb(61 130 255 / 0.4);
   color: #fff;
 }
 
@@ -65,11 +71,64 @@ body {
 @utility btn {
   @apply inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.18em] transition-colors;
 }
+/* Buttons: an electric fill sweeps in from the left; the arrow slides through. */
 @utility btn-primary {
-  @apply btn bg-bone px-6 py-3.5 text-ink hover:bg-accent;
+  @apply btn relative isolate overflow-hidden bg-bone px-6 py-3.5 text-ink;
+  transition: color 0.5s var(--ease-out-expo);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  &:hover {
+    color: #fff;
+  }
+  &:hover::before {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  & svg {
+    transition: transform 0.5s var(--ease-out-expo);
+  }
+  &:hover svg {
+    transform: translateX(4px);
+  }
 }
 @utility btn-ghost {
-  @apply btn border border-line px-6 py-3.5 text-bone hover:border-accent hover:text-accent;
+  @apply btn relative isolate overflow-hidden border border-line px-6 py-3.5 text-bone;
+  transition: border-color 0.5s var(--ease-out-expo), color 0.5s var(--ease-out-expo);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(61 130 255 / 0.12);
+    transform: translateY(101%);
+    transition: transform 0.55s var(--ease-out-expo);
+  }
+  &:hover {
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+  &:hover::before {
+    transform: translateY(0);
+  }
+  & svg {
+    transition: transform 0.5s var(--ease-out-expo);
+  }
+  &:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+/* Huge outlined display type used by marquees and background numerals */
+@utility outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(233 237 240 / 0.22);
 }
 /* Readability scrims between the 3D scene and copy */
 @utility scrim-left {
@@ -97,4 +156,32 @@ body {
 dialog::backdrop {
   background: rgb(3 4 5 / 0.82);
   backdrop-filter: blur(4px);
+}
+
+/* Custom cursor (fine pointers only; enabled by JS) */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor input,
+html.has-cursor textarea {
+  cursor: text !important;
+}
+
+/* Split-text reveal: characters rise out of a mask */
+.split-char {
+  display: inline-block;
+  will-change: transform;
+}
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+@keyframes scrollcue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(330%); }
 }

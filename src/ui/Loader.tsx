@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useUI } from '../lib/store';
+import { ui, useUI } from '../lib/store';
 
 /** Full-screen boot sequence; lifts once the first composed frame is on screen. */
 export function Loader() {
@@ -16,7 +16,11 @@ export function Loader() {
 
   // Never trap the visitor: lift after 12s regardless.
   useEffect(() => {
-    const id = setTimeout(() => setFailsafe(true), 12000);
+    const id = setTimeout(() => {
+      setFailsafe(true);
+      // Never hold the page hostage to a slow GPU: let the hero play anyway.
+      ui.set({ sceneReady: true });
+    }, 12000);
     return () => clearTimeout(id);
   }, []);
 

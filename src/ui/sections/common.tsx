@@ -1,11 +1,25 @@
 import type { ReactNode } from 'react';
+import { Scramble } from '../motion/Scramble';
 
-export function SectionLabel({ index, children }: { index: number; children: ReactNode }) {
+export function SectionLabel({ index, children }: { index: number; children: string }) {
   return (
     <div className="eyebrow flex items-center gap-3" data-reveal>
       <span className="text-accent">{String(index).padStart(2, '0')}</span>
       <span className="h-px w-8 bg-line" />
-      <span>{children}</span>
+      <Scramble text={children} duration={800} />
+    </div>
+  );
+}
+
+/** Giant outlined section numeral drifting behind the content (parallax). */
+export function BigNumeral({ n, className = '' }: { n: number; className?: string }) {
+  return (
+    <div
+      aria-hidden
+      data-parallax="0.35"
+      className={`display outline-text pointer-events-none absolute select-none text-[34vw] leading-none opacity-60 md:text-[22vw] ${className}`}
+    >
+      {String(n).padStart(2, '0')}
     </div>
   );
 }

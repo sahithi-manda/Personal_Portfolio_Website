@@ -12,7 +12,7 @@ const PHRASES = ['Hello, World.', 'Intelligence · Vision · Language.', 'Sahith
 const FADE_IN = 0.35; // s
 const HOLD = 0.55; // s
 const SWEEP = 0.9; // s for the vapor front to cross the text
-const ACCENT: [number, number, number] = [92, 200, 255];
+const ACCENT: [number, number, number] = [61, 130, 255];
 
 interface P {
   ox: number;
@@ -28,9 +28,14 @@ interface P {
   tint: number;
 }
 
-export function Intro({ onDone }: { onDone: () => void }) {
+/**
+ * Exit: an electric line draws across the centre, then the screen splits open
+ * like a curtain onto the hero. onReveal fires as it opens (hero animates in);
+ * onDone fires once it has fully cleared.
+ */
+export function Intro({ onDone, onReveal }: { onDone: () => void; onReveal: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [leaving, setLeaving] = useState(false);
+  const [phase, setPhase] = useState<'play' | 'line' | 'open'>('play');
   const doneRef = useRef(false);
 
   useEffect(() => {
@@ -57,11 +62,15 @@ export function Intro({ onDone }: { onDone: () => void }) {
       } catch {
         /* storage unavailable */
       }
-      setLeaving(true);
+      setPhase('line');
+      window.setTimeout(() => {
+        setPhase('open');
+        onReveal();
+      }, 520);
       window.setTimeout(() => {
         lockScroll(false);
         onDone();
-      }, 750);
+      }, 1650);
     };
 
     const build = () => {
@@ -201,19 +210,46 @@ export function Intro({ onDone }: { onDone: () => void }) {
       window.removeEventListener('keydown', skip);
       window.removeEventListener('resize', onResize);
     };
-  }, [onDone]);
+  }, [onDone, onReveal]);
 
+  const open = phase === 'open';
+  const ease = 'cubic-bezier(0.76, 0, 0.24, 1)';
   return (
     <div
-      className={`fixed inset-0 z-[120] cursor-pointer bg-ink transition-opacity duration-700 ${leaving ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+      className={`fixed inset-0 z-[120] ${phase === 'play' ? 'cursor-pointer bg-ink' : 'pointer-events-none'}`}
       onClick={() => {
         if (!doneRef.current) window.dispatchEvent(new KeyboardEvent('keydown'));
       }}
       role="presentation"
       aria-hidden
     >
-      <canvas ref={canvasRef} className="absolute inset-0 block" />
-      <p className="absolute bottom-9 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.24em] text-bone/25">
+      {/* Curtain halves */}
+      <div
+        className="absolute inset-x-0 top-0 h-1/2 bg-ink"
+        style={{ transform: open ? 'translateY(-100%)' : 'none', transition: `transform 1.1s ${ease}` }}
+      />
+      <div
+        className="absolute inset-x-0 bottom-0 h-1/2 bg-ink"
+        style={{ transform: open ? 'translateY(100%)' : 'none', transition: `transform 1.1s ${ease}` }}
+      />
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 block"
+        style={{ opacity: phase === 'play' ? 1 : 0, transition: 'opacity 0.3s ease' }}
+      />
+      {/* Electric slash */}
+      <div
+        className="absolute left-0 right-0 top-1/2 h-px origin-left bg-accent shadow-[0_0_24px_4px_rgba(61,130,255,0.55)]"
+        style={{
+          transform: `scaleX(${phase === 'play' ? 0 : 1})`,
+          opacity: open ? 0 : 1,
+          transition: `transform 0.5s ${ease}, opacity 0.6s ease 0.25s`,
+        }}
+      />
+      <p
+        className="absolute bottom-9 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.24em] text-bone/25"
+        style={{ opacity: phase === 'play' ? 1 : 0, transition: 'opacity 0.3s ease' }}
+      >
         Click anywhere to skip
       </p>
     </div>

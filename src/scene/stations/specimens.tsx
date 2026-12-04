@@ -345,3 +345,215 @@ export function TimeSeries({ active }: { active: boolean }) {
     </group>
   );
 }
+
+/* LAB-09: regression scatter + fitted surface ---------------------------- */
+
+export function Scatter({ active }: { active: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const { geo, surface } = useMemo(() => {
+    let s = 7;
+    const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+    const N = 520;
+    const pos = new Float32Array(N * 3);
+    const col = new Float32Array(N * 3);
+    const lo = new THREE.Color('#2b3440');
+    const hi = new THREE.Color(ACCENT).multiplyScalar(1.8);
+    const c = new THREE.Color();
+    // Price rises non-linearly with income (x) and varies by location (z).
+    const f = (x: number, z: number) => 0.9 * Math.tanh(1.4 * x) + 0.25 * Math.sin(z * 2.2) - 0.1;
+    for (let i = 0; i < N; i++) {
+      const x = rnd() * 2 - 1;
+      const z = rnd() * 2 - 1;
+      const y = f(x, z) + (rnd() - 0.5) * 0.35;
+      pos.set([x * 1.15, y * 0.75, z * 0.8], i * 3);
+      c.copy(lo).lerp(hi, THREE.MathUtils.clamp((y + 1) / 2, 0, 1));
+      col.set([c.r, c.g, c.b], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const plane = new THREE.PlaneGeometry(2.3, 1.6, 40, 28);
+    plane.rotateX(-Math.PI / 2);
+    const pp = plane.getAttribute('position');
+    for (let i = 0; i < pp.count; i++) {
+      const x = pp.getX(i) / 1.15;
+      const z = pp.getZ(i) / 0.8;
+      pp.setY(i, f(x, z) * 0.75);
+    }
+    plane.computeVertexNormals();
+    return { geo: g, surface: plane };
+  }, []);
+  useFrame((state) => {
+    if (!active || !group.current) return;
+    group.current.rotation.y = -0.5 + Math.sin(state.clock.elapsedTime * 0.25) * 0.35;
+  });
+  return (
+    <group ref={group} position={[-0.25, 0.05, 0]} scale={0.72}>
+      <points geometry={geo}>
+        <pointsMaterial size={0.045} vertexColors sizeAttenuation toneMapped={false} />
+      </points>
+      <mesh geometry={surface}>
+        <meshBasicMaterial color={ACCENT} wireframe transparent opacity={0.22} toneMapped={false} />
+      </mesh>
+      {/* Axes */}
+      <mesh position={[0, -0.82, 0]}>
+        <boxGeometry args={[2.4, 0.006, 0.006]} />
+        <meshBasicMaterial color="#56606a" />
+      </mesh>
+      <mesh position={[-1.2, -0.2, 0]}>
+        <boxGeometry args={[0.006, 1.25, 0.006]} />
+        <meshBasicMaterial color="#56606a" />
+      </mesh>
+    </group>
+  );
+}
+
+/* LAB-08: random forest with a traced decision path ---------------------- */
+
+export function Forest({ active, mats }: { active: boolean; mats: Mats }) {
+  const trees = useMemo(() => {
+    // Three depth-3 binary trees, staggered in depth.
+    return [-0.9, 0, 0.9].map((x, ti) => {
+      const nodes: THREE.Vector3[] = [];
+      const edges: [number, number][] = [];
+      const build = (depth: number, px: number, py: number, spread: number, parent: number) => {
+        const id = nodes.length;
+        nodes.push(new THREE.Vector3(px, py, ti * -0.45));
+        if (parent >= 0) edges.push([parent, id]);
+        if (depth < 3) {
+          build(depth + 1, px - spread, py - 0.38, spread / 2, id);
+          build(depth + 1, px + spread, py - 0.38, spread / 2, id);
+        }
+      };
+      build(0, x, 0.6, 0.36, -1);
+      return { nodes, edges };
+    });
+  }, []);
+  const glows = useRef<THREE.Mesh[][]>([[], [], []]);
+  const lines = useMemo(
+    () =>
+      trees.map((t) => {
+        const pts: number[] = [];
+        t.edges.forEach(([a, b]) => pts.push(...t.nodes[a].toArray(), ...t.nodes[b].toArray()));
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        return g;
+      }),
+    [trees],
+  );
+  const dim = useMemo(() => new THREE.Color('#9aa3ab'), []);
+  const lit = useMemo(() => new THREE.Color(ACCENT).multiplyScalar(2.4), []);
+  useFrame((state) => {
+    if (!active) return;
+    const t = state.clock.elapsedTime;
+    trees.forEach((_, ti) => {
+      // Each tree traces a root→leaf path; the path changes every cycle.
+      const cycle = Math.floor(t / 2.2 + ti * 0.33);
+      const progress = (t / 2.2 + ti * 0.33) % 1;
+      const path = [0];
+      let node = 0;
+      let depth = 0;
+      while (depth < 3) {
+        const goRight = ((cycle * 7 + depth * 3 + ti) % 5) > 2;
+        // Children of a node in pre-order: left = node+1, right = node + 2^(3-depth)
+        node = goRight ? node + Math.pow(2, 3 - depth) : node + 1;
+        path.push(node);
+        depth++;
+      }
+      const reach = Math.floor(progress * 5);
+      glows.current[ti].forEach((m, i) => {
+        if (!m) return;
+        const on = path.slice(0, reach + 1).includes(i);
+        (m.material as THREE.MeshBasicMaterial).color.copy(on ? lit : dim);
+        m.scale.setScalar(on ? 1.5 : 1);
+      });
+    });
+  });
+  return (
+    <group rotation-y={-0.4} position={[-0.2, -0.05, 0]} scale={0.8}>
+      {trees.map((tree, ti) => (
+        <group key={ti}>
+          <lineSegments geometry={lines[ti]}>
+            <lineBasicMaterial color="#47515b" />
+          </lineSegments>
+          {tree.nodes.map((p, i) => (
+            <mesh
+              key={i}
+              position={p}
+              ref={(m) => {
+                if (m) glows.current[ti][i] = m;
+              }}
+            >
+              <sphereGeometry args={[i === 0 ? 0.055 : 0.04, 16, 12]} />
+              <meshBasicMaterial color="#9aa3ab" toneMapped={false} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* Vote: the forest's output */}
+      <mesh position={[0, -0.95, -0.45]} material={mats.glow}>
+        <boxGeometry args={[0.5, 0.05, 0.05]} />
+      </mesh>
+    </group>
+  );
+}
+
+/* LAB-07: interview Q&A panels with a score ring ------------------------- */
+
+export function Dialogue({ active, mats }: { active: boolean; mats: Mats }) {
+  const panels = useRef<THREE.Group>(null);
+  const ring = useRef<THREE.Mesh>(null);
+  // Pre-built arcs for the score ring (no per-frame geometry allocation).
+  const arcs = useMemo(() => Array.from({ length: 25 }, (_, i) => new THREE.TorusGeometry(0.34, 0.025, 8, 64, Math.PI * 2 * Math.max(0.02, i / 24))), []);
+  const rows = (n: number, seed: number) =>
+    Array.from({ length: n }, (_, i) => 0.35 + (((i + 1) * (seed + 3) * 37) % 10) / 22);
+  const cards = useMemo(
+    () => [
+      { x: -0.5, y: 0.55, w: 1.2, kind: 'q', rows: rows(2, 1) },
+      { x: 0.35, y: 0.12, w: 1.25, kind: 'a', rows: rows(3, 2) },
+      { x: -0.45, y: -0.36, w: 1.15, kind: 'q', rows: rows(2, 3) },
+    ],
+    [],
+  );
+  useFrame((state) => {
+    if (!active) return;
+    const t = state.clock.elapsedTime;
+    panels.current?.children.forEach((c, i) => {
+      const k = THREE.MathUtils.clamp(((t * 0.45) % 1.6) * 3 - i, 0, 1);
+      c.scale.setScalar(0.85 + 0.15 * k);
+      c.position.z = (1 - k) * -0.4 + Math.sin(t + i) * 0.03;
+      ((c.children[0] as THREE.Mesh).material as THREE.MeshPhysicalMaterial).opacity = 0.25 + 0.6 * k;
+    });
+    if (ring.current) {
+      const fill = 0.25 + ((Math.sin(t * 0.6) + 1) / 2) * 0.65;
+      ring.current.geometry = arcs[Math.round(fill * 24)];
+    }
+  });
+  return (
+    <group rotation-y={-0.3}>
+      <group ref={panels}>
+        {cards.map((c, i) => (
+          <group key={i} position={[c.x, c.y, 0]}>
+            <mesh>
+              <boxGeometry args={[c.w, 0.36, 0.02]} />
+              <meshPhysicalMaterial color={c.kind === 'q' ? '#1b2a44' : '#d7dbdf'} transparent opacity={0.8} roughness={0.4} />
+            </mesh>
+            {c.rows.map((w, ri) => (
+              <mesh key={ri} position={[-c.w / 2 + 0.1 + w / 2, 0.09 - ri * 0.09, 0.015]} material={c.kind === 'q' ? mats.glow : mats.ink}>
+                <boxGeometry args={[w, 0.03, 0.004]} />
+              </mesh>
+            ))}
+          </group>
+        ))}
+      </group>
+      {/* Score ring */}
+      <group position={[-1.15, 0.72, -0.2]}>
+        <mesh>
+          <torusGeometry args={[0.34, 0.012, 8, 64]} />
+          <meshBasicMaterial color="#2c333a" />
+        </mesh>
+        <mesh ref={ring} rotation-z={Math.PI / 2} material={mats.glow} geometry={arcs[12]} />
+      </group>
+    </group>
+  );
+}

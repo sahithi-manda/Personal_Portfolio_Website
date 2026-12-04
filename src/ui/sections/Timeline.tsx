@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { certifications, roles } from '../../content/experience';
 import { frame, ui, useUI } from '../../lib/store';
 import { education } from '../../content/profile';
-import { MobileScrim, SectionLabel, Shell } from './common';
+import { BigNumeral, MobileScrim, SectionLabel, Shell } from './common';
+import { SplitText } from '../motion/SplitText';
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -57,12 +58,11 @@ export function Timeline() {
     <section id="timeline" data-station="timeline" data-hold-until="ol > li:last-child" className="relative pb-28 pt-[50svh] md:pt-28" aria-labelledby="timeline-title">
       <div className="scrim-left pointer-events-none absolute inset-0 hidden md:block" aria-hidden />
       <MobileScrim />
+      <BigNumeral n={5} className="-left-[3vw] top-10 hidden md:block" />
       <Shell className="relative">
         <div className="max-w-xl">
           <SectionLabel index={5}>Timeline</SectionLabel>
-          <h2 id="timeline-title" className="display mt-6 text-6xl sm:text-7xl" data-reveal>
-            Experience
-          </h2>
+          <SplitText id="timeline-title" text="Experience" className="display mt-6 text-6xl sm:text-7xl" />
           <p className="mt-6 text-[15px] text-mute" data-reveal>
             Flying back through time, from the present.
           </p>

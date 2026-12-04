@@ -5,6 +5,8 @@ import { STATIONS } from '../lib/store';
 import { useUI } from '../lib/store';
 import { scrollToId } from '../lib/scroll';
 import type { Mode } from '../lib/quality';
+import { Magnetic } from './motion/Magnetic';
+import { Scramble } from './motion/Scramble';
 
 const LABELS: Record<(typeof STATIONS)[number], string> = {
   core: 'Core',
@@ -56,9 +58,11 @@ export function Header({ mode, onToggleMode, canUse3D }: { mode: Mode; onToggleM
                 3D {mode === '3d' ? 'On' : 'Off'}
               </button>
             )}
-            <a href={profile.resume} download className="border border-line px-3 py-2 font-mono text-[11px] uppercase tracking-[0.2em] hover:border-accent hover:text-accent">
-              CV
-            </a>
+            <Magnetic>
+              <a href={profile.resume} download className="block border border-line px-3 py-2 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors hover:border-accent hover:bg-accent hover:text-white">
+                CV
+              </a>
+            </Magnetic>
             <button
               onClick={() => setOpen((v) => !v)}
               className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] border border-line lg:hidden"
@@ -90,7 +94,7 @@ export function Header({ mode, onToggleMode, canUse3D }: { mode: Mode; onToggleM
                       active ? 'text-bone opacity-100' : 'text-mute opacity-0 group-hover:opacity-100'
                     }`}
                   >
-                    {LABELS[id]}
+                    <Scramble text={LABELS[id]} play={active} duration={600} />
                   </span>
                 </button>
               </li>

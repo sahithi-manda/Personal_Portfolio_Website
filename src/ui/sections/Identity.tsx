@@ -1,17 +1,17 @@
 import { focusAreas, profile } from '../../content/profile';
-import { MobileScrim, SectionLabel, Shell } from './common';
+import { BigNumeral, MobileScrim, SectionLabel, Shell } from './common';
+import { SplitText } from '../motion/SplitText';
 
 export function Identity() {
   return (
     <section id="identity" data-station="identity" className="relative min-h-[100svh] pb-28 pt-[50svh] md:pt-28" aria-labelledby="identity-title">
       <div className="scrim-left pointer-events-none absolute inset-0 hidden md:block" aria-hidden />
       <MobileScrim />
+      <BigNumeral n={2} className="-left-[3vw] top-10 hidden md:block" />
       <Shell className="relative">
         <div className="max-w-xl">
           <SectionLabel index={2}>AI identity</SectionLabel>
-          <h2 id="identity-title" className="display mt-6 text-6xl sm:text-7xl" data-reveal>
-            About me
-          </h2>
+          <SplitText id="identity-title" text="About me" className="display mt-6 text-6xl sm:text-7xl" />
           <p className="display mt-7 text-3xl leading-tight text-accent sm:text-4xl" data-reveal>
             {profile.about.lead}
           </p>
